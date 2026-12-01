@@ -1,0 +1,21 @@
+# ============================================================
+# IMAGEN DE LA BASE DE DATOS = SQL Server + los scripts SQL ya metidos adentro.
+#
+# Los scripts (init/) y init-db.sh quedan DENTRO de la imagen, no en un volumen:
+# así, en AWS basta un "docker pull" y la base se arma sola, sin clonar nada.
+# Esta misma imagen la usan los DOS servicios del compose:
+#   - sqlserver : el motor, que queda corriendo
+#   - db-init   : una tarea de una sola vez que corre los scripts y termina
+#
+# CAMBIAR AL CASO: nada aquí. Para otro caso solo se reemplazan los .sql de database/init/.
+#
+# Construir (desde la carpeta database/):
+#   docker build -f Dockerfile.db -t TU_USUARIO_DOCKERHUB/matricula-cloud-db:1.0 .
+#
+# Versión fijada (CU27): con "2022-latest" Docker baja la última actualización y una más nueva
+# puede dar problemas al arrancar. Se sube de versión solo después de probarla.
+# ============================================================
+FROM mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+
+COPY init /init
+COPY init-db.sh /init-db.sh
