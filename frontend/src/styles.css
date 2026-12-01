@@ -1,0 +1,313 @@
+/* ============================================================
+   ESTILOS GLOBALES (un solo archivo para toda la aplicación).
+   Los colores están en variables: cambiando --azul se cambia el tema completo.
+   ============================================================ */
+:root {
+  --azul: #1f4e8c;
+  --azul-oscuro: #173b6a;
+  --azul-claro: #e8f0fb;
+  --texto: #1b2430;
+  --gris: #5b6472;
+  --borde: #d9dee7;
+  --fondo: #f5f7fa;
+  --blanco: #ffffff;
+  --rojo: #b3261e;
+  --rojo-claro: #fdecea;
+  --verde: #1e7a46;
+  --verde-claro: #e6f4ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  line-height: 1.45;
+}
+
+/* ---- Barra superior ---- */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0 1.5rem;
+  background: var(--azul);
+  color: var(--blanco);
+}
+
+.barra h1 {
+  margin: 0;
+  padding: 0.9rem 0;
+  font-size: 1.15rem;
+}
+
+.barra nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.barra nav a {
+  padding: 1.05rem 1rem;
+  color: #cfdcf0;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.barra nav a:hover {
+  color: var(--blanco);
+}
+
+.barra nav a.activo {
+  color: var(--blanco);
+  border-bottom-color: var(--blanco);
+}
+
+.contenido {
+  max-width: 1100px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+/* ---- Panel ---- */
+.panel {
+  background: var(--blanco);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.panel-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.panel h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--azul-oscuro);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---- Botones ---- */
+.boton {
+  display: inline-block;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--azul);
+  border-radius: 6px;
+  background: var(--azul);
+  color: var(--blanco);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.boton:hover {
+  background: var(--azul-oscuro);
+}
+
+.boton.secundario {
+  background: var(--blanco);
+  color: var(--azul);
+}
+
+.boton.secundario:hover {
+  background: var(--azul-claro);
+}
+
+.boton.peligro {
+  background: var(--blanco);
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.boton.peligro:hover {
+  background: var(--rojo-claro);
+}
+
+.boton.pequeno {
+  padding: 0.3rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.enlace {
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- Mensajes ---- */
+.mensaje {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  background: var(--verde-claro);
+  color: var(--verde);
+}
+
+.mensaje.error {
+  background: var(--rojo-claro);
+  color: var(--rojo);
+}
+
+.resultado-importacion {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--azul-claro);
+  font-size: 0.9rem;
+}
+
+.resultado-importacion ul {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+  color: var(--rojo);
+}
+
+/* ---- Formulario ---- */
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem 1rem;
+  margin: 1rem 0 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--gris);
+}
+
+.campo input,
+.campo select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--blanco);
+  font: inherit;
+}
+
+.campo input:focus,
+.campo select:focus,
+.boton:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+}
+
+.campo input:disabled {
+  background: #eceff3;
+  color: var(--gris);
+}
+
+.campo input.ng-invalid.ng-touched,
+.campo select.ng-invalid.ng-touched {
+  border-color: var(--rojo);
+}
+
+.error {
+  color: var(--rojo);
+  font-size: 0.8rem;
+}
+
+.botones {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ---- Pestañas ---- */
+.pestanas {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.pestanas button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--gris);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pestanas button.activa {
+  color: var(--azul);
+  border-bottom-color: var(--azul);
+  font-weight: 600;
+}
+
+/* ---- Tabla ---- */
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  padding: 0.6rem 0.7rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+th {
+  background: var(--azul-claro);
+  color: var(--azul-oscuro);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.columna-acciones {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.columna-acciones .boton + .boton {
+  margin-left: 0.3rem;
+}
+
+.vacio {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--gris);
+}

@@ -1,0 +1,125 @@
+<!--
+  PANTALLA DE ESTUDIANTES. Estructura: barra de acciones · mensajes · formulario · pestañas · tabla.
+  CAMBIAR AL CASO: los campos del formulario y las columnas de la tabla.
+-->
+<section class="panel">
+  <div class="panel-cabecera">
+    <h2>Estudiantes</h2>
+    <div class="acciones">
+      <!-- El <input type="file"> va oculto: el <label> hace de botón -->
+      <label class="boton secundario">
+        Importar CSV / Excel
+        <input type="file" accept=".csv,.xlsx" (change)="importar($event)" hidden />
+      </label>
+      <button class="boton secundario" type="button" (click)="exportar('excel')">Exportar Excel</button>
+      <button class="boton secundario" type="button" (click)="exportar('pdf')">Exportar PDF</button>
+    </div>
+  </div>
+
+  <!-- Mensaje de éxito o de error de la última acción -->
+  @if (mensaje(); as m) {
+    <p class="mensaje" [class.error]="m.tipo === 'error'" role="status">{{ m.texto }}</p>
+  }
+
+  <!-- Resultado de la última importación: cuántos entraron y qué filas fallaron -->
+  @if (resultadoImportacion(); as r) {
+    <div class="resultado-importacion">
+      <strong>Importados: {{ r.importados }}</strong>
+      @if (r.errores.length > 0) {
+        <ul>
+          @for (error of r.errores; track error) {
+            <li>{{ error }}</li>
+          }
+        </ul>
+      }
+      <button class="enlace" type="button" (click)="resultadoImportacion.set(null)">Cerrar</button>
+    </div>
+  }
+
+  <!-- FORMULARIO: sirve para registrar y para editar (editandoId() distingue los dos casos) -->
+  <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <h3>{{ editandoId() === null ? 'Registrar estudiante' : 'Editar estudiante' }}</h3>
+
+    <div class="campo">
+      <label for="dni">DNI</label>
+      <input id="dni" formControlName="dni" maxlength="8" inputmode="numeric" placeholder="8 dígitos" />
+      @if (invalido('dni')) {
+        <small class="error">El DNI es obligatorio y debe tener exactamente 8 dígitos.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="correo">Correo</label>
+      <input id="correo" formControlName="correo" type="email" placeholder="nombre@correo.com" />
+      @if (invalido('correo')) {
+        <small class="error">Escribe un correo válido.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="nombres">Nombres</label>
+      <input id="nombres" formControlName="nombres" />
+      @if (invalido('nombres')) {
+        <small class="error">Los nombres son obligatorios.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="apellidos">Apellidos</label>
+      <input id="apellidos" formControlName="apellidos" />
+      @if (invalido('apellidos')) {
+        <small class="error">Los apellidos son obligatorios.</small>
+      }
+    </div>
+
+    <div class="botones">
+      <button class="boton" type="submit">{{ editandoId() === null ? 'Registrar' : 'Guardar cambios' }}</button>
+      @if (editandoId() !== null) {
+        <button class="boton secundario" type="button" (click)="cancelar()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  <!-- PESTAÑAS: activos / eliminados (lógicamente) -->
+  <div class="pestanas">
+    <button type="button" [class.activa]="vista() === 'activos'" (click)="cambiarVista('activos')">Activos</button>
+    <button type="button" [class.activa]="vista() === 'eliminados'" (click)="cambiarVista('eliminados')">Eliminados</button>
+  </div>
+
+  <!-- TABLA: @for recorre las filas; @empty se muestra si no hay ninguna -->
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>DNI</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Correo</th>
+          <th class="columna-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of estudiantes(); track e.id) {
+          <tr>
+            <td>{{ e.dni }}</td>
+            <td>{{ e.nombres }}</td>
+            <td>{{ e.apellidos }}</td>
+            <td>{{ e.correo }}</td>
+            <td class="columna-acciones">
+              @if (vista() === 'activos') {
+                <button class="boton pequeno secundario" type="button" (click)="editar(e)">Editar</button>
+                <button class="boton pequeno peligro" type="button" (click)="eliminar(e)">Eliminar</button>
+              } @else {
+                <button class="boton pequeno" type="button" (click)="restaurar(e)">Restaurar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vacio">No hay registros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

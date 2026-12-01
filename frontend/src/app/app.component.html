@@ -1,0 +1,13 @@
+<!-- Barra superior: título y menú. routerLink cambia de pantalla; routerLinkActive marca la activa. -->
+<header class="barra">
+  <h1>Matrícula Cloud</h1>
+  <nav>
+    <a routerLink="/estudiantes" routerLinkActive="activo">Estudiantes</a>
+    <a routerLink="/matriculas" routerLinkActive="activo">Matrículas</a>
+  </nav>
+</header>
+
+<!-- Aquí se muestra la pantalla de la ruta actual -->
+<main class="contenido">
+  <router-outlet />
+</main>

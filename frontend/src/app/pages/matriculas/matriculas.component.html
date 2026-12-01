@@ -1,0 +1,131 @@
+<!--
+  PANTALLA DE MATRÍCULAS: tabla con relaciones. Cada desplegable <select> se llena con otra tabla.
+  [ngValue] guarda el id como NÚMERO (con value sería texto). CAMBIAR AL CASO: un <select> por cada llave foránea.
+-->
+<section class="panel">
+  <div class="panel-cabecera">
+    <h2>Matrículas</h2>
+  </div>
+
+  @if (mensaje(); as m) {
+    <p class="mensaje" [class.error]="m.tipo === 'error'" role="status">{{ m.texto }}</p>
+  }
+
+  <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <h3>Registrar matrícula</h3>
+
+    <div class="campo">
+      <label for="estudianteId">Estudiante</label>
+      <select id="estudianteId" formControlName="estudianteId">
+        <option [ngValue]="0">Seleccione...</option>
+        @for (e of estudiantes(); track e.id) {
+          <option [ngValue]="e.id">{{ e.nombres }} {{ e.apellidos }}</option>
+        }
+      </select>
+      @if (invalido('estudianteId')) {
+        <small class="error">Elige un estudiante.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="carreraId">Carrera</label>
+      <select id="carreraId" formControlName="carreraId">
+        <option [ngValue]="0">Seleccione...</option>
+        @for (c of carreras(); track c.id) {
+          <option [ngValue]="c.id">{{ c.profesion }}</option>
+        }
+      </select>
+      @if (invalido('carreraId')) {
+        <small class="error">Elige una carrera.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="periodoId">Periodo</label>
+      <select id="periodoId" formControlName="periodoId">
+        <option [ngValue]="0">Seleccione...</option>
+        @for (p of periodos(); track p.id) {
+          <option [ngValue]="p.id">{{ p.anio }}-{{ p.ciclo }}</option>
+        }
+      </select>
+      @if (invalido('periodoId')) {
+        <small class="error">Elige un periodo.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="promotorId">Promotor</label>
+      <select id="promotorId" formControlName="promotorId">
+        <option [ngValue]="0">Seleccione...</option>
+        @for (p of promotores(); track p.id) {
+          <option [ngValue]="p.id">{{ p.nombre }} {{ p.apellidos }}</option>
+        }
+      </select>
+      @if (invalido('promotorId')) {
+        <small class="error">Elige un promotor.</small>
+      }
+    </div>
+
+    <div class="campo">
+      <label for="sedeId">Sede</label>
+      <select id="sedeId" formControlName="sedeId">
+        <option [ngValue]="0">Seleccione...</option>
+        @for (s of sedes(); track s.id) {
+          <option [ngValue]="s.id">{{ s.nombre }} ({{ s.ciudad }})</option>
+        }
+      </select>
+      @if (invalido('sedeId')) {
+        <small class="error">Elige una sede.</small>
+      }
+    </div>
+
+    <div class="botones">
+      <button class="boton" type="submit">Registrar</button>
+    </div>
+  </form>
+
+  <div class="pestanas">
+    <button type="button" [class.activa]="vista() === 'activas'" (click)="cambiarVista('activas')">Activas</button>
+    <button type="button" [class.activa]="vista() === 'eliminadas'" (click)="cambiarVista('eliminadas')">Eliminadas</button>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Estudiante</th>
+          <th>Carrera</th>
+          <th>Periodo</th>
+          <th>Sede</th>
+          <th>Promotor</th>
+          <th>Fecha</th>
+          <th class="columna-acciones">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- m.estudiante.nombres: el backend devuelve cada relación completa, se navega con el punto -->
+        @for (m of matriculas(); track m.id) {
+          <tr>
+            <td>{{ m.estudiante.nombres }} {{ m.estudiante.apellidos }}</td>
+            <td>{{ m.carrera.profesion }}</td>
+            <td>{{ m.periodo.anio }}-{{ m.periodo.ciclo }}</td>
+            <td>{{ m.sede.nombre }}</td>
+            <td>{{ m.promotor.nombre }} {{ m.promotor.apellidos }}</td>
+            <td>{{ m.fecha }}</td>
+            <td class="columna-acciones">
+              @if (vista() === 'activas') {
+                <button class="boton pequeno peligro" type="button" (click)="eliminar(m)">Eliminar</button>
+              } @else {
+                <button class="boton pequeno" type="button" (click)="restaurar(m)">Restaurar</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="vacio">No hay registros.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
