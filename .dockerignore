@@ -1,0 +1,13 @@
+# Lo que NO se copia a la imagen del backend (acelera el build y evita arrastrar basura).
+# El backend solo necesita pom.xml, mvnw, .mvn y src.
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.md
+database/
+deploy-aws/
+frontend/
+docker-compose*.yml
+.env

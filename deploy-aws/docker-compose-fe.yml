@@ -1,0 +1,37 @@
+# ============================================================
+# AWS · INSTANCIA DEL FRONTEND
+# Sin VPC propia: va en la VPC por defecto. El navegador solo habla con esta instancia; su nginx reenvía las
+# llamadas /api al backend por su IP PRIVADA.
+# Se arma CLONANDO el repositorio: la imagen (Angular + nginx) se construye en la propia instancia.
+#
+# EN LA INSTANCIA (una vez):
+#   git clone URL_DEL_REPOSITORIO matricula-cloud
+#   cd matricula-cloud/deploy-aws
+#   cp .env.example .env              <- completa BE_IP_PRIVADA
+#   docker compose -f docker-compose-fe.yml up -d --build      (la primera vez tarda unos minutos: compila Angular)
+#   Abrir: http://IP_PUBLICA_FRONTEND
+#
+# Si cambias BE_IP_PRIVADA hay que recrear el contenedor:
+#   docker compose -f docker-compose-fe.yml up -d --force-recreate
+#
+# SECURITY GROUP DE ESTA INSTANCIA: entrada 80 desde 0.0.0.0/0 y 22 desde tu IP.
+# (El 8080 del backend ya acepta cualquier origen por Swagger, así que esta instancia llega a él.)
+# También sirve de puente para el túnel SSH hacia la base si el backend no está disponible; para eso el
+# Security Group de la base debe aceptar el 22 y el 1433 también desde el grupo del frontend.
+# ============================================================
+
+name: matricula-frontend
+
+services:
+  frontend:
+    image: matricula-cloud-frontend:1.0
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: matricula-frontend
+    restart: unless-stopped
+    ports:
+      - "${FE_PORT:-80}:80"
+    environment:
+      # A dónde reenvía nginx las peticiones /api: IP PRIVADA de la instancia del backend, puerto 8080
+      BACKEND_URL: http://${BE_IP_PRIVADA:?Falta BE_IP_PRIVADA en el .env}:${BE_PORT:-8080}

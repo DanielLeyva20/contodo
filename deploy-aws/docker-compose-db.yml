@@ -1,0 +1,68 @@
+# ============================================================
+# AWS · INSTANCIA DE LA BASE DE DATOS
+# Sin VPC propia: las 3 instancias (BD, backend, frontend) van en la VPC por defecto de AWS y se hablan
+# por su IP PRIVADA. La base queda AISLADA con su Security Group: no acepta nada desde Internet.
+# Se arma CLONANDO el repositorio: la imagen se construye en la propia instancia, sin Docker Hub.
+#
+# EN LA INSTANCIA (una vez):
+#   git clone URL_DEL_REPOSITORIO matricula-cloud
+#   cd matricula-cloud/deploy-aws
+#   cp .env.example .env              <- y cambia la contraseña (MSSQL_SA_PASSWORD)
+#   docker compose -f docker-compose-db.yml up -d --build
+#   docker compose -f docker-compose-db.yml logs db-init     <- debe terminar con "Base ... lista."
+#
+# SECURITY GROUP DE ESTA INSTANCIA (el aislamiento):
+#   Entrada: 1433 (SQL Server) y 22 (SSH) con origen = el Security Group del BACKEND. Nunca 0.0.0.0/0.
+#   La instancia conserva su IP pública solo para SALIR a Internet (git clone, instalar Docker, bajar imágenes);
+#   desde Internet no entra nada porque ninguna regla de entrada lo permite.
+#
+# ADMINISTRAR CON SSMS (túnel SSH a través del backend, desde tu PC):
+#   ssh -i clave.pem -N -L 21433:IP_PRIVADA_BD:1433 ubuntu@IP_PUBLICA_BACKEND
+#   SSMS:  Server name 127.0.0.1,21433  ·  usuario sa  ·  contraseña MSSQL_SA_PASSWORD
+#
+# ENTRAR POR SSH A ESTA INSTANCIA (salta por el backend):
+#   ssh -i clave.pem -o "ProxyCommand=ssh -i clave.pem -W %h:%p ubuntu@IP_PUBLICA_BACKEND" ubuntu@IP_PRIVADA_BD
+#
+# Los scripts que crean la base están en database/init/ (se cargan una sola vez; reiniciar no borra datos).
+# ============================================================
+
+name: matricula-db
+
+services:
+  sqlserver:
+    image: matricula-cloud-db:1.0
+    build:
+      context: ../database
+      dockerfile: Dockerfile.db
+    container_name: matricula-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q \"SELECT 1\" -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  db-init:
+    image: matricula-cloud-db:1.0
+    container_name: matricula-sqlserver-init
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+      DB_NAME: ${DB_NAME:-MatriculaCloud}
+    entrypoint: ["/bin/bash", "/init-db.sh"]
+    restart: "no"
+
+volumes:
+  sqlserver-data:
+    name: matricula-cloud-sqlserver-data

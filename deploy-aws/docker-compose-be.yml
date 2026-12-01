@@ -1,0 +1,43 @@
+# ============================================================
+# AWS · INSTANCIA DEL BACKEND
+# Sin VPC propia: va en la VPC por defecto y habla con la base por su IP PRIVADA.
+# Se arma CLONANDO el repositorio: la imagen se construye en la propia instancia, sin Docker Hub.
+#
+# EN LA INSTANCIA (una vez):
+#   git clone URL_DEL_REPOSITORIO matricula-cloud
+#   cd matricula-cloud/deploy-aws
+#   cp .env.example .env              <- completa DB_IP_PRIVADA y la contraseña
+#   docker compose -f docker-compose-be.yml up -d --build      (la primera vez tarda unos minutos: compila con Maven)
+#   docker logs --tail 20 matricula-backend      <- debe decir "Started MatriculaCloudApplication"
+#   Swagger: http://IP_PUBLICA_BACKEND:8080/swagger-ui.html
+#
+# Si cambias una variable del .env hay que recrear el contenedor (Docker lee el .env solo al crearlo):
+#   docker compose -f docker-compose-be.yml up -d --force-recreate
+#
+# SECURITY GROUP DE ESTA INSTANCIA:
+#   Entrada: 8080 desde 0.0.0.0/0 (Swagger y frontend) y 22 desde tu IP.
+#   Esta instancia es también el PUENTE hacia la base: por ella pasa el túnel SSH de SSMS, y su Security Group
+#   es el único origen que la base acepta (en el SG de la base, el origen del 1433 y del 22 es este grupo).
+# ============================================================
+
+name: matricula-backend
+
+services:
+  backend:
+    image: matricula-cloud:1.0
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: matricula-backend
+    restart: unless-stopped
+    ports:
+      - "${BE_PORT:-8080}:8080"
+    environment:
+      # La base se alcanza por su IP PRIVADA (campo "IP privada" de la instancia de la BD), puerto 1433
+      DB_URL: jdbc:sqlserver://${DB_IP_PRIVADA:?Falta DB_IP_PRIVADA en el .env}:1433;databaseName=${DB_NAME:-MatriculaCloud};encrypt=true;trustServerCertificate=true
+      DB_USER: sa
+      DB_PASSWORD: ${MSSQL_SA_PASSWORD:?Falta MSSQL_SA_PASSWORD en el .env}
+      # Solo hace falta si un navegador llama al backend DIRECTAMENTE desde otro origen (el frontend de este
+      # proyecto no: su nginx reenvía /api al backend). Se deja por si acaso.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      PORT: "8080"
