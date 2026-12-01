@@ -1,0 +1,11 @@
+# SALTOS DE LÍNEA. Estos archivos se ejecutan en Linux (dentro de Docker y en las instancias de AWS), así que deben
+# quedar SIEMPRE con LF, aunque el repositorio se clone en Windows (donde Git, por defecto, los cambia a CRLF).
+# Con CRLF falla, por ejemplo, database/init-db.sh ("bad interpreter" o "$'\r': command not found").
+/mvnw text eol=lf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.template text eol=lf
+Dockerfile* text eol=lf
+*.yml text eol=lf
+*.sql text eol=lf
+.env* text eol=lf
