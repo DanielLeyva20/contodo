@@ -12,6 +12,7 @@ Navegador ──► Frontend (Angular + nginx :80) ──/api──► Backend (
 | Documento | Para qué |
 |---|---|
 | **este README** | Visión general y qué cambiar con el caso nuevo |
+| [`BACKEND.md`](BACKEND.md) | **Backend**: cómo ejecutarlo, todo el código explicado, los 46 endpoints, ejemplos reales, la plantilla para una tabla nueva y los errores frecuentes |
 | [`database/README.md`](database/README.md) | **Guía de SQL Server para aprender**: `CREATE`/`DROP TABLE`, llaves foráneas, restricciones, `JOIN`s, vistas y más, con resultados reales y ejercicios |
 | [`frontend/README.md`](frontend/README.md) | Frontend: ejecutar, estructura, **todo el código explicado** y cómo adaptarlo |
 | [`DOCKER.md`](DOCKER.md) | Docker y los 4 archivos compose |
